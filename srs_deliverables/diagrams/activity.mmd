@@ -1,0 +1,39 @@
+flowchart TD
+    Start([Bắt đầu]) --> Step1[Mở ứng dụng ABC Bank]
+    Step1 --> Step2[Nhập SĐT & Xác thực OTP]
+    Step2 -- OTP hợp lệ --> Step3[Chụp CCCD mặt trước & mặt sau]
+    Step2 -- Sai OTP 3 lần --> Lock[Khóa 15 phút]
+    
+    Step3 --> Step4[AI OCR trích xuất thông tin]
+    Step4 -- Score >= 90% --> Step5[Khách hàng rà soát thông tin]
+    Step4 -- Score 70-89% --> Flag1[Đánh cờ nghi vấn]
+    Step4 -- Score < 70% --> Retry1{Yêu cầu chụp lại}
+    Retry1 -- Đã chụp < 3 lần --> Step3
+    Retry1 -- >= 3 lần --> Manual[Chuyển duyệt thủ công]
+    
+    Step5 --> Step6[Quét khuôn mặt & Liveness Detection]
+    Flag1 --> Step6
+    
+    Step6 -- Liveness Pass --> Step7[So khớp khuôn mặt với CCCD]
+    Step6 -- Liveness Fail --> Reject1[Từ chối - Nghi vấn giả mạo]
+    
+    Step7 -- Score >= 85% --> Step8[Kiểm tra AML/PEP]
+    Step7 -- Score 70-84% --> Flag2[Đánh cờ nghi vấn]
+    Step7 -- Score < 70% --> Retry2{Yêu cầu quét lại}
+    Retry2 -- Đã quét < 3 lần --> Step6
+    Retry2 -- >= 3 lần --> Manual
+    
+    Step8 -- Clean --> Step9[Kiểm tra trùng CIF]
+    Step8 -- AML Hit --> Reject2[Từ chối - AML Blacklist]
+    
+    Step9 -- Chưa có CIF --> Step10[Tạo CIF & Mở tài khoản]
+    Step9 -- Đã có CIF --> Guide[Hướng dẫn đăng nhập]
+    
+    Step10 --> Step11[Gửi SMS & Email thông báo]
+    Step11 --> End([Hoàn thành - Có tài khoản])
+    
+    Manual --> TellerReview[Giao dịch viên xem xét]
+    TellerReview -- Phê duyệt --> Step10
+    TellerReview -- Từ chối --> Reject3[Gửi thông báo từ chối]
+    
+    Flag2 --> Manual

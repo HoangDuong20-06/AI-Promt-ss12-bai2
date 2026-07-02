@@ -1,0 +1,37 @@
+sequenceDiagram
+    participant Customer as Khách hàng
+    participant MobileApp as Ứng dụng Mobile
+    participant eKYC as Hệ thống eKYC
+    participant OCR as AI OCR Engine
+    participant Biometric as AI Biometric
+    participant AML as AML/PEP System
+    participant Core as Core Banking
+    participant Notif as SMS/Email Gateway
+
+    Customer->>MobileApp: Mở ứng dụng & Đăng ký
+    MobileApp->>eKYC: Gửi yêu cầu đăng ký
+    eKYC->>Customer: Yêu cầu xác thực OTP
+    Customer->>eKYC: Nhập OTP
+    eKYC-->>Customer: Xác thực OTP thành công
+
+    Customer->>MobileApp: Chụp CCCD mặt trước & sau
+    MobileApp->>eKYC: Upload ảnh CCCD
+    eKYC->>OCR: Gửi ảnh OCR
+    OCR-->>eKYC: Trả dữ liệu + Confidence Score
+    eKYC-->>Customer: Hiển thị thông tin trích xuất
+    Customer->>eKYC: Xác nhận thông tin
+
+    Customer->>MobileApp: Thực hiện Face Scan
+    MobileApp->>eKYC: Gửi video khuôn mặt
+    eKYC->>Biometric: Liveness Detection + Face Matching
+    Biometric-->>eKYC: Kết quả Liveness + Similarity Score
+
+    eKYC->>AML: Tra cứu AML/PEP
+    AML-->>eKYC: Clean
+    eKYC->>Core: Kiểm tra trùng CIF
+    Core-->>eKYC: Chưa có CIF
+    eKYC->>Core: Tạo CIF & Mở tài khoản
+    Core-->>eKYC: CIF + Số tài khoản
+    eKYC->>Notif: Gửi SMS/Email thông báo
+    Notif-->>Customer: Nhận thông báo thành công
+    eKYC-->>Customer: Kết quả mở tài khoản thành công

@@ -1,0 +1,59 @@
+graph TB
+    subgraph "Module 1: Đăng ký tài khoản"
+        UC1[Đăng ký thông tin]
+        UC2[Xác thực OTP]
+    end
+
+    subgraph "Module 2: Upload & Đọc CCCD"
+        UC3[Chụp ảnh CCCD]
+        UC4[Trích xuất OCR]
+        UC5[Rà soát thông tin]
+    end
+
+    subgraph "Module 3: Xác thực khuôn mặt"
+        UC6[Quét khuôn mặt]
+        UC7[Kiểm tra Liveness]
+        UC8[So khớp khuôn mặt]
+    end
+
+    subgraph "Module 4: Kích hoạt tài khoản"
+        UC9[Kiểm tra AML/PEP]
+        UC10[Tạo CIF & tài khoản]
+        UC11[Gửi thông báo]
+    end
+
+    Customer((Khách hàng))
+    OCR_Engine[/AI OCR Engine/]
+    Biometric_Engine[/AI Biometric Engine/]
+    Core_Banking[/Core Banking System/]
+    SMS_Gateway[/SMS & Email Gateway/]
+    AML_System[/AML/PEP System/]
+    Teller((Giao dịch viên))
+
+    Customer --> UC1
+    Customer --> UC2
+    Customer --> UC3
+    Customer --> UC5
+    Customer --> UC6
+
+    UC1 -.->|<<include>>| UC2
+    UC3 -.->|<<include>>| UC4
+    UC6 -.->|<<include>>| UC7
+    UC6 -.->|<<include>>| UC8
+    UC4 -.->|<<extend>>| UC5
+
+    UC4 --> OCR_Engine
+    UC7 --> Biometric_Engine
+    UC8 --> Biometric_Engine
+    UC9 --> AML_System
+    UC10 --> Core_Banking
+    UC11 --> SMS_Gateway
+
+    Teller --> UC5
+    Teller --> UC9
+
+    UC2 --> UC3
+    UC5 --> UC6
+    UC8 --> UC9
+    UC9 --> UC10
+    UC10 --> UC11
